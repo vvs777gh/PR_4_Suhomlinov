@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<movies>
+  <movie>
+    <title>Начало</title>
+    <director>Кристофер Нолан</director>
+    <year>2010</year>
+    <genre>Sci-Fi</genre>
+    <rating>8.8</rating>
+  </movie>
+  <movie>
+    <title>Криминальное чтиво</title>
+    <director>Квентин Тарантино</director>
+    <year>1994</year>
+    <genre>Crime</genre>
+    <rating>8.9</rating>
+  </movie>
+  <movie>
+    <title>Побег из Шоушенка</title>
+    <director>Фрэнк Дарабонт</director>
+    <year>1994</year>
+    <genre>Drama</genre>
+    <rating>9.3</rating>
+  </movie>
+</movies>

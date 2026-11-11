@@ -1,0 +1,22 @@
+{% extends "myapp/base.html" %}
+
+{% block title %}Добавить фильм{% endblock %}
+
+{% block content %}
+<h3>Добавить фильм</h3>
+
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% for field in form %}
+  <div class="form-group mb-3">
+    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+    {{ field }}
+    {% if field.errors %}
+    <div class="text-danger">{{ field.errors|join:", " }}</div>
+    {% endif %}
+  </div>
+  {% endfor %}
+  <button type="submit" class="btn btn-primary">Сохранить</button>
+  <a href="{% url 'myapp:list_files' %}" class="btn btn-outline-secondary">Отмена</a>
+</form>
+{% endblock %}
