@@ -84,8 +84,14 @@ def add_movie(request):
             fmt = target  # 'json' или 'xml'
             file_path = DATA_DIR / f"movies.{fmt}"
             existing = []
+
             if file_path.exists():
-                parsed, _ = parse_file(file_path)
+                parsed, err = parse_file(file_path)
+                if err:
+                    # Если файл есть, но он битый — не перезаписываем его!
+                    messages.error(
+                        request, f"Существующий файл {file_path.name} поврежден: {err}")
+                    return render(request, 'myapp/add_movie.html', {'form': form})
                 existing = parsed or []
 
             existing.append(data)

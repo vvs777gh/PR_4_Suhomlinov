@@ -39,11 +39,12 @@
           <td>{{ m.genre }}</td>
           <td>{{ m.rating }}</td>
           <td>
-            <a href="{% url 'myapp:edit_movie' m.id %}" class="btn btn-sm btn-outline-primary">✏️</a>
+            <a href="{% url 'myapp:edit_movie' m.id %}" class="btn btn-sm btn-outline-primary"
+              style="margin-right: 5px;">✏️</a>
             <form method="post" action="{% url 'myapp:delete_movie' m.id %}" style="display:inline;"
               onsubmit="return confirm('Удалить запись?')">
               {% csrf_token %}
-              <button class="btn btn-sm btn-danger">🗑️</button>
+              <button class="btn btn-sm btn-danger" style="margin: 0;">🗑️</button>
             </form>
           </td>
         </tr>
@@ -60,6 +61,7 @@
 <script>
   const input = document.getElementById('search-input');
   const tbody = document.getElementById('movies-body');
+  const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
   let timer = null;
 
   input.addEventListener('input', () => {
@@ -69,29 +71,64 @@
       const res = await fetch(`/api/search/?q=${encodeURIComponent(q)}`);
       const data = await res.json();
 
+      tbody.innerHTML = '';
+
       if (data.movies.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="text-muted">Ничего не найдено</td></tr>';
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 6;
+        td.className = 'text-muted';
+        td.textContent = 'Ничего не найдено';
+        tr.appendChild(td);
+        tbody.appendChild(tr);
         return;
       }
 
-      tbody.innerHTML = data.movies.map(m => `
-          <tr>
-            <td>${m.title}</td>
-            <td>${m.director}</td>
-            <td>${m.year}</td>
-            <td>${m.genre}</td>
-            <td>${m.rating}</td>
-            <td>
-              <a href="/edit/${m.id}/" class="btn btn-sm btn-outline-primary">✏️</a>
-              <form method="post" action="/delete/${m.id}/" style="display:inline;"
-                    onsubmit="return confirm('Удалить запись?')">
-                <input type="hidden" name="csrfmiddlewaretoken"
-                       value="{{ csrf_token }}">
-                <button class="btn btn-sm btn-danger">🗑️</button>
-              </form>
-            </td>
-          </tr>
-        `).join('');
+      data.movies.forEach(m => {
+        const tr = document.createElement('tr');
+
+
+        ['title', 'director', 'year', 'genre', 'rating'].forEach(key => {
+          const td = document.createElement('td');
+          td.textContent = m[key];
+          tr.appendChild(td);
+        });
+
+
+        const tdActions = document.createElement('td');
+
+
+        const editLink = document.createElement('a');
+
+
+        editLink.href = `{% url 'myapp:edit_movie' 0 %}`.replace('0', m.id);
+        editLink.className = 'btn btn-sm btn-outline-primary';
+        editLink.textContent = '✏️';
+        tdActions.appendChild(editLink);
+
+
+        const deleteForm = document.createElement('form');
+        deleteForm.method = 'post';
+        deleteForm.action = `{% url 'myapp:delete_movie' 0 %}`.replace('0', m.id);
+        deleteForm.style.display = 'inline';
+        deleteForm.onsubmit = () => confirm('Удалить запись?');
+
+        const csrfInput = document.createElement('input');
+        csrfInput.type = 'hidden';
+        csrfInput.name = 'csrfmiddlewaretoken';
+        csrfInput.value = csrfToken;
+        deleteForm.appendChild(csrfInput);
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.className = 'btn btn-sm btn-danger';
+        deleteBtn.textContent = '🗑️';
+        deleteForm.appendChild(deleteBtn);
+
+        tdActions.appendChild(deleteForm);
+        tr.appendChild(tdActions);
+
+        tbody.appendChild(tr);
+      });
     }, 300);
   });
 </script>
